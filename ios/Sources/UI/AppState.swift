@@ -131,6 +131,11 @@ enum DebugLaunch {
             default: ui.debugSheet = s
             }
         }
+        if let s = d.string(forKey: "uiThenSection"), let sec = AppSection(rawValue: s) {   // leave a pushed screen by a section change
+            try? await Task.sleep(for: .seconds(2))
+            ui.section = sec
+            if let t = sec.itemType { model.tab = t }
+        }
     }
 }
 #endif

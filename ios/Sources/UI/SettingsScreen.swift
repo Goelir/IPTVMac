@@ -9,7 +9,7 @@ enum SettingsRoute: Hashable { case edit(Int64), about, privacy, acknowledgement
 struct SettingsScreen: View {
     @Environment(PhoneModel.self) private var model
     @Environment(UIState.self) private var ui
-    @State private var path: [SettingsRoute] = []
+    @State private var path = NavigationPath()   // not [SettingsRoute]: a typed path crashed SwiftUI when the iPad sidebar left Settings with About open
     @State private var adding = false
 
     var body: some View {
@@ -37,10 +37,10 @@ struct SettingsScreen: View {
             .task(id: ui.debugSheet) {
                 #if DEBUG
                 switch ui.debugSheet {
-                case "about": path = [.about]
-                case "privacy": path = [.about, .privacy]
-                case "acks": path = [.about, .acknowledgements]
-                case "edit": if let id = model.accounts.first?.id { path = [.edit(id)] }
+                case "about": path.append(SettingsRoute.about)
+                case "privacy": path.append(SettingsRoute.about); path.append(SettingsRoute.privacy)
+                case "acks": path.append(SettingsRoute.about); path.append(SettingsRoute.acknowledgements)
+                case "edit": if let id = model.accounts.first?.id { path.append(SettingsRoute.edit(id)) }
                 case "add": adding = true
                 default: break
                 }
