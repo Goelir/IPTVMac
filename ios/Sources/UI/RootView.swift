@@ -136,16 +136,16 @@ private struct Sidebar: View {
     }
 
     var body: some View {
+        // all five sections stay at the top; the open section's categories follow in their own group (a long category list
+        // used to push Movies, Series, Library and Settings out of sight)
         List(selection: selection) {
             Section {
-                ForEach([AppSection.live, .movies, .series], id: \.self) { s in
+                ForEach(AppSection.allCases, id: \.self) { s in
                     Label(s.title, systemImage: s.symbol).tag(SidebarItem.section(s)).font(.body.weight(.semibold))
-                    if ui.section == s { children(for: s) }
                 }
             }
-            Section {
-                Label(AppSection.library.title, systemImage: AppSection.library.symbol).tag(SidebarItem.section(.library))
-                Label(AppSection.settings.title, systemImage: AppSection.settings.symbol).tag(SidebarItem.section(.settings))
+            if ui.section.itemType != nil {
+                Section(ui.section.title) { children(for: ui.section) }
             }
         }
         .navigationTitle(L("app.name"))
@@ -156,22 +156,22 @@ private struct Sidebar: View {
 
     @ViewBuilder private func children(for s: AppSection) -> some View {
         let cats = model.categories.filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }
-        Label(L("cat.favorites"), systemImage: "star").tag(SidebarItem.category("__fav")).padding(.leading, 12)
-        if s != .live { Label(L("cat.continue"), systemImage: "clock").tag(SidebarItem.category("__hist")).padding(.leading, 12) }
+        Label(L("cat.favorites"), systemImage: "star").tag(SidebarItem.category("__fav"))
+        if s != .live { Label(L("cat.continue"), systemImage: "clock").tag(SidebarItem.category("__hist")) }
         if model.categories.count > 8 {
-            TextField(L("cat.filter"), text: $filter).textFieldStyle(.roundedBorder).font(.subheadline).padding(.leading, 12)
+            TextField(L("cat.filter"), text: $filter).textFieldStyle(.roundedBorder).font(.subheadline)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
         }
         if model.allPlaylists {
             ForEach(model.accounts) { a in
                 let mine = cats.filter { $0.accountId == a.id }
                 if !mine.isEmpty {
-                    Text(a.name).font(.caption.weight(.semibold)).foregroundStyle(.secondary).padding(.leading, 12).padding(.top, 6)
-                    ForEach(mine) { c in Text(c.name).lineLimit(1).tag(SidebarItem.category(model.categoryTag(c))).padding(.leading, 12) }
+                    Text(a.name).font(.caption.weight(.semibold)).foregroundStyle(.secondary).padding(.top, 6)
+                    ForEach(mine) { c in Text(c.name).lineLimit(1).tag(SidebarItem.category(model.categoryTag(c))) }
                 }
             }
         } else {
-            ForEach(cats) { c in Text(c.name).lineLimit(1).tag(SidebarItem.category(model.categoryTag(c))).padding(.leading, 12) }
+            ForEach(cats) { c in Text(c.name).lineLimit(1).tag(SidebarItem.category(model.categoryTag(c))) }
         }
     }
 }
