@@ -28,9 +28,10 @@ struct RootView: View {
         .preferredColorScheme(appearance == "light" ? .light : appearance == "dark" ? .dark : nil)
         .overlay { if let p = model.player { PlayerScreen(player: p).transition(.opacity) } }
         .environment(ui)                     // after the overlay: the player opens the details sheets too
-        .sheet(item: $model.openSeries) { SeriesScreen(series: $0) }
-        .sheet(item: $ui.openInfo) { DetailSheet(item: $0) }
-        .sheet(item: $model.passwordPrompt) { PasswordSheet(account: $0) }
+        // the sheets get the shared objects explicitly: on a Mac ("Designed for iPad") a sheet created from UIKit did not inherit them and crashed
+        .sheet(item: $model.openSeries) { SeriesScreen(series: $0).environment(model).environment(ui) }
+        .sheet(item: $ui.openInfo) { DetailSheet(item: $0).environment(model).environment(ui) }
+        .sheet(item: $model.passwordPrompt) { PasswordSheet(account: $0).environment(model).environment(ui) }
         .onChange(of: model.playing?.id) {
             if let item = model.playing?.item { ui.lastPlayedID = item.id }
             if model.playing != nil { model.openSeries = nil; ui.openInfo = nil } else { ui.scrollTarget = ui.lastPlayedID }

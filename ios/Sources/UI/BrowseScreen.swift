@@ -19,13 +19,15 @@ struct BrowseScreen: View {
             .navigationTitle(AppSection(type).title)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { PlaylistMenu() } }
             .searchable(text: $model.searchText, prompt: Text(L("search.prompt")))
-            .searchScopes($model.scope, activation: .onSearchPresentation) {
+            // On a Mac ("Designed for iPad") the scope bar and the suggestions open UIKit's search presentation, which asked for the
+            // screen's focused window and crashed the app (1.0.5/1.0.6 crash reports on macOS 26.7): the scopes show while typing, no suggestions
+            .searchScopes($model.scope, activation: ProcessInfo.processInfo.isiOSAppOnMac ? .onTextEntry : .onSearchPresentation) {
                 Text(L("scope.category")).tag(SearchScopeChoice.category)
                 Text(L("scope.type")).tag(SearchScopeChoice.type)
                 Text(L("scope.everywhere")).tag(SearchScopeChoice.everywhere)
             }
             .searchSuggestions {
-                if model.searchText.isEmpty && !recents.isEmpty {
+                if model.searchText.isEmpty && !recents.isEmpty && !ProcessInfo.processInfo.isiOSAppOnMac {
                     Section(L("search.recent")) {
                         ForEach(recents, id: \.self) { Label($0, systemImage: "clock.arrow.circlepath").searchCompletion($0) }
                         Button(L("clear.confirm"), role: .destructive) { RecentSearches().clear(); recents = [] }
