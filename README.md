@@ -40,6 +40,14 @@ If IPTVMac is useful to you, a ⭐ on GitHub helps others find it, and you can [
 
 </div>
 
+## Try it in a minute
+
+1. **Install:** [App Store](https://apps.apple.com/app/id6821761790) (iPhone, iPad), the [one-line Mac install](#install), or the [Windows and Android downloads](#other-platforms).
+2. **Open it and add a source.** Choose **M3U**, name it, and paste a free public playlist: `https://iptv-org.github.io/iptv/index.m3u` ([what this is](#no-playlist-yet)). Have your own provider? [Add its Xtream Codes or M3U login](#first-run) instead.
+3. **Search a channel** and press play.
+
+Questions, ideas, or a device or provider that does not work for you? [Start a discussion](https://github.com/Goelir/IPTVMac/discussions).
+
 ## Where it runs
 
 | Device | Download | Status |
@@ -276,6 +284,8 @@ See [SECURITY.md](SECURITY.md) for how updates are protected, the known limits, 
 ## Contributing
 
 Bug reports, translations and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Never paste your server address, username or password in an issue.
+
+**Tell us how it went.** Questions go in [Discussions > Q&A](https://github.com/Goelir/IPTVMac/discussions/categories/q-a), feature ideas in [Ideas](https://github.com/Goelir/IPTVMac/discussions/categories/ideas), and what works well (or does not) on your device in [Show and tell](https://github.com/Goelir/IPTVMac/discussions/categories/show-and-tell). A useful report names the device and system version, the app version, and the kind of source (Xtream Codes or M3U), never the address or login. Confirmed bugs go in [Issues](https://github.com/Goelir/IPTVMac/issues/new/choose).
 
 To build from source, see [docs/BUILDING.md](docs/BUILDING.md).
 

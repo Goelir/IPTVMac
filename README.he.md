@@ -46,6 +46,14 @@ Xtream Codes ו-M3U, חיפוש מיידי, נגן מובנה עם כתוביו�
 
 </div>
 
+## לנסות בדקה
+
+1. **מתקינים:** [App Store](https://apps.apple.com/app/id6821761790) (אייפון ואייפד), [התקנה בשורה אחת ב-Mac](#התקנה), או [הורדות ל-Windows ול-Android](#פלטפורמות-נוספות).
+2. **פותחים ומוסיפים מקור.** בוחרים **M3U**, נותנים שם ומדביקים רשימה ציבורית חינמית: `https://iptv-org.github.io/iptv/index.m3u` ([מה זה](#אין-לכם-רשימה)). יש לכם ספק משלכם? [מוסיפים את פרטי ה-Xtream Codes או ה-M3U שלו](#הפעלה-ראשונה) במקום.
+3. **מחפשים ערוץ** ולוחצים על ניגון.
+
+שאלות, רעיונות, או מכשיר או ספק שלא עובדים לכם? [פתחו דיון](https://github.com/Goelir/IPTVMac/discussions).
+
 ## על אילו מכשירים זה רץ
 
 | מכשיר | הורדה | מצב |
@@ -292,6 +300,8 @@ https://iptv-org.github.io/iptv/index.m3u
 ## תרומה לפרויקט
 
 דיווחי באגים, תרגומים ו-pull requests יתקבלו בברכה: ראו [CONTRIBUTING.md](CONTRIBUTING.md). לעולם אל תדביקו בדיווח כתובת שרת, שם משתמש או סיסמה.
+
+**ספרו לנו איך היה.** שאלות ב-[Discussions > Q&A](https://github.com/Goelir/IPTVMac/discussions/categories/q-a), רעיונות לתכונות ב-[Ideas](https://github.com/Goelir/IPTVMac/discussions/categories/ideas), ומה עובד טוב (או לא) במכשיר שלכם ב-[Show and tell](https://github.com/Goelir/IPTVMac/discussions/categories/show-and-tell). דיווח מועיל כולל את סוג המכשיר וגרסת המערכת, גרסת האפליקציה וסוג המקור (Xtream Codes או M3U), לעולם לא את הכתובת או פרטי ההתחברות. באגים מאומתים מדווחים ב-[Issues](https://github.com/Goelir/IPTVMac/issues/new/choose).
 
 לבנייה מקוד המקור ראו [docs/BUILDING.he.md](docs/BUILDING.he.md).
 

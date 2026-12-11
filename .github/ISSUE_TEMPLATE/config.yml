@@ -9,3 +9,6 @@ contact_links:
   - name: FAQ in the README
     url: https://github.com/Goelir/IPTVMac#faq
     about: macOS blocks the app, HTTP 403 or 413, updates that fail. Check here first.
+  - name: Ask a question or share an idea
+    url: https://github.com/Goelir/IPTVMac/discussions
+    about: Questions, feature ideas and "does it work on my device?" go in Discussions. Issues are for confirmed bugs.
