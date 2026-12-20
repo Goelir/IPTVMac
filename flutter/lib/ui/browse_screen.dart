@@ -213,7 +213,7 @@ class _CategoryChipsState extends State<CategoryChips> {
     final chips = <Widget>[
       AppChip(label: l.catAll, selected: m.selectedCategory == '__all', onTap: () => m.selectCategory('__all')),
       AppChip(label: l.catFavorites, icon: Icons.star_rounded, selected: m.selectedCategory == '__fav', onTap: () => m.selectCategory('__fav')),
-      if (widget.type != ItemType.live) AppChip(label: l.catContinue, icon: Icons.schedule, selected: m.selectedCategory == '__hist', onTap: () => m.selectCategory('__hist')),
+      AppChip(label: l.catContinue, icon: Icons.schedule, selected: m.selectedCategory == '__hist', onTap: () => m.selectCategory('__hist')),
       if (selected != null) AppChip(label: selected.name, selected: true, onTap: () {}), // the choice stays in sight
       for (final c in m.categories.take(24)) if (c.id != selected?.id) AppChip(label: c.name, selected: false, onTap: () => m.selectCategory(m.categoryTag(c))),
     ];

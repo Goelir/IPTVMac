@@ -47,6 +47,8 @@ Future<void> playItem(BuildContext context, Item item, {List<Item> zapList = con
 Future<void> openPlayer(BuildContext context, PlayRequest r, {List<Item> zapList = const []}) async {
   final model = context.read<LibraryModel>();
   final nav = Navigator.of(context);
+  final focused = FocusManager.instance.primaryFocus;
+  if (focused?.context?.findAncestorWidgetOfExactType<EditableText>() != null) focused!.unfocus(); // a title picked from the search results while the keyboard is up (a TV's list focus stays: it comes back after the player)
   var closed = false;
   final host = ShellPlayerHost(model, zapList: zapList, onClose: () {
     if (closed) return; // a second close must not pop the screen below

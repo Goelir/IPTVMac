@@ -34,7 +34,11 @@ struct RootView: View {
         .sheet(item: $model.passwordPrompt) { PasswordSheet(account: $0).environment(model).environment(ui) }
         .onChange(of: model.playing?.id) {
             if let item = model.playing?.item { ui.lastPlayedID = item.id }
-            if model.playing != nil { model.openSeries = nil; ui.openInfo = nil } else { ui.scrollTarget = ui.lastPlayedID }
+            if model.playing != nil {
+                model.openSeries = nil; ui.openInfo = nil
+                // a channel picked from the search results while the keyboard is still up (no Return pressed): the keyboard goes with the picture
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            } else { ui.scrollTarget = ui.lastPlayedID }
             // the App Store rating request: only right after the player closed, never while watching (ReviewPrompt has the rules)
             if model.playing == nil, ReviewPrompt().shouldAsk(version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") {
                 Task { try? await Task.sleep(for: .seconds(1)); if model.playing == nil { requestReview() } }   // after the player's fade-out, unless something started again
@@ -158,7 +162,7 @@ private struct Sidebar: View {
     @ViewBuilder private func children(for s: AppSection) -> some View {
         let cats = model.categories.filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }
         Label(L("cat.favorites"), systemImage: "star").tag(SidebarItem.category("__fav"))
-        if s != .live { Label(L("cat.continue"), systemImage: "clock").tag(SidebarItem.category("__hist")) }
+        Label(L("cat.continue"), systemImage: "clock").tag(SidebarItem.category("__hist"))
         if model.categories.count > 8 {
             TextField(L("cat.filter"), text: $filter).textFieldStyle(.roundedBorder).font(.subheadline)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()

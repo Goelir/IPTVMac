@@ -39,7 +39,7 @@ class Backup {
             ],
             history: [
               for (final r in db.select(
-                  'SELECT type, streamId, position, duration, updated FROM history WHERE accountId = ? ORDER BY type, streamId', [a.id]))
+                  'SELECT type, streamId, position, duration, updated FROM history WHERE accountId = ? AND duration > 0 ORDER BY type, streamId', [a.id]))
                 BackupWatched(ItemType.parse(r['type']) ?? ItemType.live, r['streamId'] as String, (r['position'] as num).toDouble(),
                     (r['duration'] as num).toDouble(), parseDbDate(r['updated'] as String))
             ],

@@ -641,8 +641,19 @@ class LibraryModel extends ChangeNotifier {
     }
     lastPlayedId = item.id;
     final live = item.type == ItemType.live;
+    if (live) _markWatched(item);
     return PlayRequest(
         title: item.name, url: url, isLive: live, item: item, start: live ? 0 : progress(item), subtitle: live ? _epg.now(item)?.title : null);
+  }
+
+  /// A channel that was opened goes to the top of the live Continue watching (the last ten).
+  void _markWatched(Item item) {
+    try {
+      db.write((d) => UserData.markWatched(d, accountId: item.accountId, type: ItemType.live, streamId: item.streamId));
+      if (tab == ItemType.live && selectedCategory == '__hist') scheduleSearch(immediate: true);
+    } catch (_) {
+      // the database is busy or full: the channel just does not show in the list
+    }
   }
 
   /// The request for an episode; remembers which episode the URL is (progress is saved as `ep:` plus the episode id).

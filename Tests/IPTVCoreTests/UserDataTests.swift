@@ -86,6 +86,22 @@ import GRDB
     #expect(try db.dbQueue.read { try UserData.progress($0, accountId: a, type: .movie, streamId: "9") } == nil)
 }
 
+@Test func liveContinueWatchingKeepsTheLastTenChannelsNewestFirstAndStaysOutOfBackups() throws {
+    let (db, a) = try makeDB()
+    for n in 1...12 { try addItem(db, a, "Ch \(n)", type: .live, sid: "\(n)") }
+    try db.dbQueue.write { d in
+        for n in 1...12 {
+            try UserData.markWatched(d, accountId: a, type: .live, streamId: "\(n)")
+            try d.execute(sql: "UPDATE history SET updated = datetime('now', ?) WHERE streamId = ?", arguments: ["-\(100 - n) seconds", "\(n)"])
+        }
+        try UserData.markWatched(d, accountId: a, type: .live, streamId: "1")     // watched again: back on top
+    }
+    let names = try db.dbQueue.read { try UserData.continueWatching($0, accountId: a, type: .live).map(\.name) }
+    #expect(names == ["Ch 1", "Ch 12", "Ch 11", "Ch 10", "Ch 9", "Ch 8", "Ch 7", "Ch 6", "Ch 5", "Ch 4"])
+    #expect(try db.dbQueue.read { try UserData.progress($0, accountId: a, type: .live, streamId: "1") } == nil)
+    #expect(try db.dbQueue.read { try Backup.make($0) }.playlists[0].history.isEmpty)
+}
+
 @Test func continueWatchingIsNewestFirstAndSkipsFinished() throws {
     let (db, a) = try makeDB()
     for (n, s) in [("Old", "1"), ("New", "2"), ("Done", "3")] { try addItem(db, a, n, type: .movie, sid: s) }

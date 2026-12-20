@@ -18,24 +18,50 @@ struct BrowseScreen: View {
             .background(Brand.canvas)
             .navigationTitle(AppSection(type).title)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { PlaylistMenu() } }
-            .searchable(text: $model.searchText, prompt: Text(L("search.prompt")))
-            // On a Mac ("Designed for iPad") the scope bar and the suggestions open UIKit's search presentation, which asked for the
-            // screen's focused window and crashed the app (1.0.5/1.0.6 crash reports on macOS 26.7): the scopes show while typing, no suggestions
-            .searchScopes($model.scope, activation: ProcessInfo.processInfo.isiOSAppOnMac ? .onTextEntry : .onSearchPresentation) {
-                Text(L("scope.category")).tag(SearchScopeChoice.category)
-                Text(L("scope.type")).tag(SearchScopeChoice.type)
-                Text(L("scope.everywhere")).tag(SearchScopeChoice.everywhere)
-            }
-            .searchSuggestions {
-                if model.searchText.isEmpty && !recents.isEmpty && !ProcessInfo.processInfo.isiOSAppOnMac {
-                    Section(L("search.recent")) {
-                        ForEach(recents, id: \.self) { Label($0, systemImage: "clock.arrow.circlepath").searchCompletion($0) }
-                        Button(L("clear.confirm"), role: .destructive) { RecentSearches().clear(); recents = [] }
+            .modifier(BrowseSearch(recents: $recents))
+            .onChange(of: model.searchText) { _, t in if t.isEmpty { recents = RecentSearches().items } }
+        }
+    }
+}
+
+/// The search of Live / Movies / Series: the system search with scopes and recent searches; on a Mac a plain field with a scope picker.
+private struct BrowseSearch: ViewModifier {
+    @Binding var recents: [String]
+    @Environment(PhoneModel.self) private var model
+
+    func body(content: Content) -> some View {
+        @Bindable var model = model
+        if ProcessInfo.processInfo.isiOSAppOnMac {
+            content.safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    PlainSearchField(text: $model.searchText, prompt: L("search.prompt"))
+                    if !model.searchText.isEmpty {
+                        Picker(L("scope.category"), selection: $model.scope) {
+                            Text(L("scope.category")).tag(SearchScopeChoice.category)
+                            Text(L("scope.type")).tag(SearchScopeChoice.type)
+                            Text(L("scope.everywhere")).tag(SearchScopeChoice.everywhere)
+                        }
+                        .pickerStyle(.segmented).padding(.horizontal, 16).padding(.bottom, 6).background(.bar)
                     }
                 }
             }
-            .onSubmit(of: .search) { RecentSearches().add(model.searchText); recents = RecentSearches().items }
-            .onChange(of: model.searchText) { _, t in if t.isEmpty { recents = RecentSearches().items } }
+        } else {
+            content
+                .searchable(text: $model.searchText, prompt: Text(L("search.prompt")))
+                .searchScopes($model.scope, activation: .onSearchPresentation) {
+                    Text(L("scope.category")).tag(SearchScopeChoice.category)
+                    Text(L("scope.type")).tag(SearchScopeChoice.type)
+                    Text(L("scope.everywhere")).tag(SearchScopeChoice.everywhere)
+                }
+                .searchSuggestions {
+                    if model.searchText.isEmpty && !recents.isEmpty {
+                        Section(L("search.recent")) {
+                            ForEach(recents, id: \.self) { Label($0, systemImage: "clock.arrow.circlepath").searchCompletion($0) }
+                            Button(L("clear.confirm"), role: .destructive) { RecentSearches().clear(); recents = [] }
+                        }
+                    }
+                }
+                .onSubmit(of: .search) { RecentSearches().add(model.searchText); recents = RecentSearches().items }
         }
     }
 }
@@ -45,7 +71,8 @@ private struct BrowseContent: View {
     let type: ItemType
     @Environment(PhoneModel.self) private var model
     @Environment(UIState.self) private var ui
-    @Environment(\.isSearching) private var searching
+    @Environment(\.isSearching) private var systemSearching
+    private var searching: Bool { ProcessInfo.processInfo.isiOSAppOnMac ? !model.searchText.isEmpty : systemSearching }   // a Mac has no system search
 
     var body: some View {
         VStack(spacing: 0) {
@@ -104,7 +131,7 @@ private struct CategoryChips: View {
 
     private var chips: [Chip] {
         var l = [Chip(tag: "__all", title: L("cat.all")), Chip(tag: "__fav", title: L("cat.favorites"), symbol: "star.fill")]
-        if type != .live { l.append(Chip(tag: "__hist", title: L("cat.continue"), symbol: "clock.fill")) }
+        l.append(Chip(tag: "__hist", title: L("cat.continue"), symbol: "clock.fill"))
         let selected = model.categories.first { model.categoryTag($0) == model.selectedCategory }
         if let selected { l.append(Chip(tag: model.categoryTag(selected), title: selected.name)) }   // the choice stays in sight
         for c in model.categories.prefix(24) where c.id != selected?.id { l.append(Chip(tag: model.categoryTag(c), title: c.name)) }
@@ -135,7 +162,7 @@ private struct CategoryChips: View {
         .padding(.leading, 4)
         .frame(height: min(barHeight, 96))
         .background(.bar)
-        .sheet(isPresented: $showAll) { CategorySheet() }
+        .sheet(isPresented: $showAll) { CategorySheet().environment(model).environment(ui) }   // explicit: see RootView
         .onChange(of: ui.debugSheet) { _, s in if s == "categories" { showAll = true } }
     }
 }
@@ -179,7 +206,7 @@ private struct CategorySheet: View {
                     Section {
                         row("__all", L("cat.all"), "square.grid.2x2")
                         row("__fav", L("cat.favorites"), "star")
-                        if model.tab != .live { row("__hist", L("cat.continue"), "clock") }
+                        row("__hist", L("cat.continue"), "clock")
                     }.brandRows()
                 }
                 let cats = model.categories.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
@@ -195,7 +222,7 @@ private struct CategorySheet: View {
                 }
             }
             .scrollContentBackground(.hidden).background(Brand.canvas)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(L("cat.filter")))
+            .appSearchable(text: $query, prompt: L("cat.filter"), placement: .navigationBarDrawer(displayMode: .always))
             .navigationTitle(L("cat.title")).navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("player.close")) { dismiss() } } }
         }

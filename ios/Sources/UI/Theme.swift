@@ -44,6 +44,13 @@ extension View {
     /// The house button shape: small corners. Content buttons only: toolbar buttons keep the system's Liquid Glass capsule.
     func squared() -> some View { buttonBorderShape(.roundedRectangle(radius: Brand.radiusSmall)) }
     /// iPad: a centered form-sized sheet instead of a phone-style card hanging off one edge (iOS 18+; before that the system default).
+    /// `.searchable`, except on a Mac ("Designed for iPad"): there UIKit's search presentation asked for the screen's focused window and
+    /// crashed the app on macOS 26.7 and 27.0.1 (Organizer, 1.0.5 to 1.0.7), so a plain field on top of the content stands in for it.
+    @ViewBuilder func appSearchable(text: Binding<String>, prompt: String, placement: SearchFieldPlacement = .automatic) -> some View {
+        if ProcessInfo.processInfo.isiOSAppOnMac { safeAreaInset(edge: .top, spacing: 0) { PlainSearchField(text: text, prompt: prompt) } }
+        else { searchable(text: text, placement: placement, prompt: Text(prompt)) }
+    }
+
     @ViewBuilder func formSheet() -> some View { if #available(iOS 18.0, *) { presentationSizing(.form) } else { self } }
 }
 
@@ -265,5 +272,27 @@ struct ProgressBar: View {
         bar.fill(track).frame(height: height)
             .overlay(alignment: .leading) { GeometryReader { g in bar.fill(Color.accentColor).frame(width: max(height, g.size.width * p)) } }
             .accessibilityElement().accessibilityValue("\(Int(p * 100))%")
+    }
+}
+
+
+/// The search field used on a Mac instead of `.searchable` (see `appSearchable`).
+struct PlainSearchField: View {
+    @Binding var text: String
+    let prompt: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField(prompt, text: $text).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.search)
+            if !text.isEmpty {
+                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                    .buttonStyle(.plain).accessibilityLabel(L("clear.confirm"))
+            }
+        }
+        .padding(.horizontal, 10).frame(minHeight: 40)
+        .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+        .padding(.horizontal, 16).padding(.vertical, 6)
+        .background(.bar)
     }
 }

@@ -311,8 +311,20 @@ open class LibraryModel {
         if let a = playlist(id: item.accountId), !hasPassword(a) { passwordPrompt = a; return }
         if item.type == .series && item.directURL == nil { openSeries = item; return }
         guard let url = streamURL(item) else { syncMessage = IPTVError.badConfig.localizedDescription; return }
+        if item.type == .live { markWatched(item) }
         startPlayback(PlayRequest(title: item.name, url: url, isLive: item.type == .live, item: item,
                                   start: item.type == .live ? 0 : progress(accountId: item.accountId, type: item.type, streamId: item.streamId)))
+    }
+
+    /// A channel that was opened goes to the top of the live Continue watching (the last ten).
+    private func markWatched(_ item: Item) {
+        let aid = item.accountId, sid = item.streamId
+        db.dbQueue.asyncWrite({ try UserData.markWatched($0, accountId: aid, type: .live, streamId: sid) }, completion: { [weak self] _, _ in
+            Task { @MainActor in
+                guard let self else { return }
+                if self.tab == .live && self.selectedCategory == "__hist" { self.scheduleSearch() }
+            }
+        })
     }
 
     /// "Remove from Continue watching" (a movie, a series): it leaves the list and the shelf until it is watched again.

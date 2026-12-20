@@ -152,7 +152,7 @@ void main() {
 
   testWidgets('category chips filter, favorites chip, hidden words remove categories', (tester) async {
     final h = await Harness.create(tester, withAccount: true, sync: true);
-    await h.pumpApp(tester);
+    await h.pumpApp(tester, size: const Size(1000, 900)); // a little wider: all the chips of Live (with Continue watching) are built
     await go(tester);
     expect(find.text('Night Show'), findsOneWidget);
     await tester.tap(find.widgetWithText(ChoiceChip, 'News'));
@@ -303,7 +303,7 @@ void main() {
       return const Scaffold(body: Text('player'));
     };
     addTearDown(() => play.playerBuilder = saved);
-    await h.pumpApp(tester);
+    await h.pumpApp(tester, size: const Size(1000, 900)); // a little wider: all the chips of Live (with Continue watching) are built
     await go(tester);
     await tester.tap(find.widgetWithText(ChoiceChip, 'News'));
     await go(tester);
@@ -317,8 +317,10 @@ void main() {
     expect(host!.zap(r, 1)!.item!.name, 'News 24');
     expect(host!.zap(r, -1)!.item!.name, 'News 24');
     expect(host!.zap(r, 1)!.subtitle, 'Evening Report'); // the zapped-to channel carries its guide entry
-    host!.saveProgress(r, 10, 100); // never saved for live
-    expect(h.db.read((d) => d.select('SELECT * FROM history')), isEmpty);
+    host!.saveProgress(r, 10, 100); // no resume point is saved for live
+    expect(h.db.read((d) => d.select('SELECT * FROM history WHERE duration > 0')), isEmpty);
+    // but the channels that were opened are the live Continue watching
+    expect(h.db.read((d) => UserData.continueWatching(d, type: ItemType.live).map((i) => i.name)), containsAll(['Sport One', 'News 24']));
     expect(host!.liveProgramme(r), isNull);
   });
 

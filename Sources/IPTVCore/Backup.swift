@@ -39,7 +39,7 @@ public struct Backup: Codable, Equatable, Sendable {
         Backup(playlists: try Account.order(Column("id")).fetchAll(db).map { a in
             Playlist(name: a.name, kind: a.kind, server: a.server, username: a.username, url: a.url,
                      favorites: try Favorite.fetchAll(db, sql: "SELECT type, streamId FROM favorite WHERE accountId = ? ORDER BY type, streamId", arguments: [a.id]),
-                     history: try Watched.fetchAll(db, sql: "SELECT type, streamId, position, duration, updated FROM history WHERE accountId = ? ORDER BY type, streamId", arguments: [a.id]))
+                     history: try Watched.fetchAll(db, sql: "SELECT type, streamId, position, duration, updated FROM history WHERE accountId = ? AND duration > 0 ORDER BY type, streamId", arguments: [a.id]))
         })
     }
 

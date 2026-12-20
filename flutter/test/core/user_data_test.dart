@@ -105,6 +105,23 @@ void main() {
     expect(db.read((d) => UserData.continueWatching(d, accountId: a, type: ItemType.movie).map((i) => i.name)), ['New', 'Old']);
   });
 
+  test('live continue watching keeps the last ten channels, newest first, and stays out of backups', () {
+    final (db, a) = makeDB();
+    for (var n = 1; n <= 12; n++) {
+      addItem(db, a, 'Ch $n', sid: '$n');
+    }
+    db.write((d) {
+      for (var n = 1; n <= 12; n++) {
+        UserData.markWatched(d, accountId: a, type: ItemType.live, streamId: '$n');
+        d.execute("UPDATE history SET updated = datetime('now', ?) WHERE streamId = ?", ['-${100 - n} seconds', '$n']);
+      }
+      UserData.markWatched(d, accountId: a, type: ItemType.live, streamId: '1'); // watched again: back on top
+    });
+    expect(db.read((d) => UserData.continueWatching(d, accountId: a, type: ItemType.live).map((i) => i.name)),
+        ['Ch 1', 'Ch 12', 'Ch 11', 'Ch 10', 'Ch 9', 'Ch 8', 'Ch 7', 'Ch 6', 'Ch 5', 'Ch 4']);
+    expect(db.read((d) => UserData.progress(d, accountId: a, type: ItemType.live, streamId: '1')), isNull);
+  });
+
   test('favorites can be sorted by name: case does not matter, numbers count by value, other scripts follow in letter order', () {
     final (db, a) = makeDB();
     final names = ['sport 10', 'Zeta', 'Sport 2', 'alpha', 'בבב', 'אאא'];

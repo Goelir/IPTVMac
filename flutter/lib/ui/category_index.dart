@@ -59,7 +59,7 @@ class _CategoryIndexState extends State<CategoryIndex> {
           if (q.isEmpty) ...[
             row('__all', allLabel, icon: Icons.grid_view, first: true),
             row('__fav', l.catFavorites, icon: Icons.star_outline_rounded),
-            if (widget.type != ItemType.live) row('__hist', l.catContinue, icon: Icons.schedule),
+            row('__hist', l.catContinue, icon: Icons.schedule),
             const Divider(),
           ],
           if (m.allPlaylists)

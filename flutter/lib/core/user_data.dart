@@ -47,6 +47,17 @@ abstract final class UserData {
       ''', [accountId, type.name, streamId, position, duration]);
   }
 
+  /// How many channels the live "Continue watching" list keeps (the newest ones).
+  static const liveRecentLimit = 10;
+
+  /// A live channel was opened: it joins the live "Continue watching". A channel has no length, so its row keeps 0 / 0.
+  static void markWatched(Database db, {required int accountId, required ItemType type, required String streamId}) {
+    db.execute('''
+      INSERT INTO history (accountId,type,streamId,position,duration,updated) VALUES (?,?,?,0,0,datetime('now'))
+      ON CONFLICT(accountId,type,streamId) DO UPDATE SET updated=excluded.updated
+      ''', [accountId, type.name, streamId]);
+  }
+
   /// The position to resume at, or null when there is none worth resuming (under 5 s in, or finished: over 95 %).
   static double? progress(Database db, {required int accountId, required ItemType type, required String streamId}) {
     final rows = db.select('SELECT position, duration FROM history WHERE accountId=? AND type=? AND streamId=?',
@@ -74,8 +85,9 @@ abstract final class UserData {
       SELECT item.* FROM item JOIN history h ON h.accountId=item.accountId AND h.type=item.type AND h.streamId=item.streamId
       WHERE (? IS NULL OR item.accountId=?) AND item.type=? AND (h.duration <= 0 OR h.position / h.duration <= 0.95)
         AND NOT EXISTS (SELECT 1 FROM continue_hidden x WHERE x.accountId=item.accountId AND x.type=item.type AND x.streamId=item.streamId AND x.at >= h.updated)
-      ORDER BY h.updated DESC
+      ORDER BY h.updated DESC, h.rowid DESC
       ''', [accountId, accountId, type.name]));
+    if (type == ItemType.live) items = items.take(liveRecentLimit).toList();
     if (type == ItemType.series) {
       // Xtream episodes are saved as "ep:<episodeId>": map them to their series through the cached episode list.
       final viaEpisodes = Item.fromRows(db.select('''
