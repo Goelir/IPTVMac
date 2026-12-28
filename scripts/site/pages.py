@@ -224,6 +224,15 @@ FEATURES = {
 # ---------- What's new ----------
 # (date, platform, version, link-tag, {en: [bullets], he: [bullets]}); platform is "mac" or "android"; the tag is the GitHub release tag
 CHANGES = [
+ ("2026-12-27", "android", "1.0.11", "android-v1.0.11", {
+   "en": ["**Live TV has Continue watching:** the last 10 channels you watched, one tap away.",
+          "**The keyboard closes** when a channel you picked from the search results starts playing.",
+          "**Coming back to the app** after more than 6 hours refreshes your lists, when refresh is set to \"only when the app opens\".",
+          "**Edit source > Test connection** uses the saved password when the field is empty. Saving your place in a video no longer waits for a list refresh, and pull to refresh no longer fails if you switch tabs before it ends."],
+   "he": ["**\"המשך צפייה\" בשידורים החיים:** 10 הערוצים האחרונים שצפיתם בהם, בלחיצה אחת.",
+          "**המקלדת נסגרת** כשערוץ שנבחר מתוצאות החיפוש מתחיל לנגן.",
+          "**חזרה לאפליקציה** אחרי יותר מ-6 שעות מרעננת את הרשימות, כשהרענון מוגדר \"רק כשהאפליקציה נפתחת\".",
+          "**עריכת מקור > בדיקת חיבור** משתמשת בסיסמה השמורה כשהשדה ריק. שמירת המקום בסרט לא מחכה יותר לרענון הרשימות, ומשיכה לרענון לא נכשלת אם עוברים לטאב אחר לפני שהיא מסתיימת."]}),
  ("2026-11-13", "mac", "0.9.10", "v0.9.10", {
    "en": ["**Support the project, if you want:** Help > Buy me a coffee. IPTVMac stays free, with nothing locked; this is entirely voluntary."],
    "he": ["**תמיכה בפרויקט, אם רוצים:** עזרה > קנו לי קפה. IPTVMac נשארת חינמית, בלי שום דבר נעול; זה לגמרי מרצון."]}),
