@@ -55,7 +55,9 @@ Future<void> openPlayer(BuildContext context, PlayRequest r, {List<Item> zapList
     closed = true;
     nav.pop(); // a real pop: the player screen blocks a plain back (PopScope) and asks us to leave
   }, onShowDetails: (item) => showItemDetails(nav.context, item, playing: true));
+  model.playerOpen = true;
   await nav.push(MaterialPageRoute<void>(builder: (_) => playerBuilder(r, host), fullscreenDialog: true, settings: const RouteSettings(name: playerRouteName)));
+  model.playerOpen = false;
   closed = true;
   model.reloadContinue();
 }

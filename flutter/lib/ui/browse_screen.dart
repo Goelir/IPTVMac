@@ -282,7 +282,11 @@ class ResultsView extends StatelessWidget {
       onRefresh: () async {
         pulling.value = true;
         await m.sync();
-        pulling.value = false;
+        try {
+          pulling.value = false;
+        } on FlutterError {
+          // the screen went away (another tab) before the sync ended: the sync itself carries on in the model
+        }
       },
       child: body,
     );

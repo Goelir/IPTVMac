@@ -87,7 +87,10 @@ class _SourceFormScreenState extends State<SourceFormScreen> {
     if (!isTelevision) FocusScope.of(context).unfocus(); // on a TV the button keeps focus (the remote has nowhere else to be)
     setState(() => _state = _Test.testing);
     try {
-      await context.read<LibraryModel>().testConnection(kind: _d.kind, server: _d.server, username: _d.username, password: _d.password, url: _d.url);
+      final m = context.read<LibraryModel>();
+      final saved = _editing; // editing: an empty field means "keep the saved password", so the test uses that one
+      final password = _d.password.isEmpty && saved != null ? m.savedPassword(saved) : _d.password;
+      await m.testConnection(kind: _d.kind, server: _d.server, username: _d.username, password: password, url: _d.url);
       if (mounted) setState(() => _state = _Test.ok);
     } catch (e) {
       if (mounted) {

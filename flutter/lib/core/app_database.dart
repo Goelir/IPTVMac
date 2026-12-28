@@ -61,6 +61,17 @@ class AppDatabase {
     }
   }
 
+  /// [write] that gives up after [wait] when another connection holds the write lock (a catalog sync writes for seconds):
+  /// the main thread must not freeze behind it. Throws [SqliteException] (busy) then; the caller tries again later.
+  T writeWithin<T>(Duration wait, T Function(Database db) f) {
+    raw.execute('PRAGMA busy_timeout = ${wait.inMilliseconds}');
+    try {
+      return write(f);
+    } finally {
+      raw.execute('PRAGMA busy_timeout = 5000');
+    }
+  }
+
   void close() => raw.close();
 
   static Database _configure(Database db, String? path) {

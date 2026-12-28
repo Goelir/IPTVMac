@@ -24,4 +24,13 @@ void main() {
     expect(RefreshSchedule.isDue(hours: 12, lastSync: null, now: t), isTrue);
     expect(RefreshSchedule.isDue(hours: 12, lastSync: t.add(const Duration(hours: 1)), now: t), isTrue);
   });
+
+  test('"only when the app opens" also counts a resume after more than 6 hours', () {
+    final last = at(1000000);
+    bool due(int hours, Duration after) => RefreshSchedule.isDueOnResume(hours: hours, lastSync: last, now: last.add(after));
+    expect(due(0, const Duration(hours: 6)), isFalse);
+    expect(due(0, const Duration(hours: 6, seconds: 1)), isTrue);
+    expect(due(12, const Duration(hours: 30)), isFalse); // a timed refresh has its own schedule
+    expect(RefreshSchedule.isDueOnResume(hours: 0, lastSync: null, now: last), isFalse); // never synced: the launch does that
+  });
 }

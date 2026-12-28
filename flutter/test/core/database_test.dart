@@ -56,6 +56,22 @@ void main() {
     expect(items.map((i) => i.name), ['Show']);
   });
 
+  test('writeWithin gives up quickly while another connection holds the write lock, and the usual wait comes back after', () {
+    final dir = tempDir('db');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final path = '${dir.path}/t.sqlite';
+    final sync = AppDatabase.open(path), ui = AppDatabase.open(path);
+    addTearDown(sync.close);
+    addTearDown(ui.close);
+    sync.raw.execute('BEGIN IMMEDIATE'); // a catalog sync in its long write
+    final t = Stopwatch()..start();
+    expect(() => ui.writeWithin(const Duration(milliseconds: 100), (d) => d.execute('CREATE TABLE x (a)')), throwsA(isA<SqliteException>()));
+    expect(t.elapsedMilliseconds, lessThan(2000)); // not the usual 5 s
+    sync.raw.execute('ROLLBACK');
+    expect(ui.read((d) => d.select('PRAGMA busy_timeout').first.values.first), 5000);
+    ui.writeWithin(const Duration(milliseconds: 100), (d) => d.execute('CREATE TABLE x (a)')); // free again: it works
+  });
+
   test('file database uses WAL and keeps private permissions', () {
     final dir = tempDir('db');
     addTearDown(() => dir.deleteSync(recursive: true));

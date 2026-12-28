@@ -59,6 +59,7 @@ void main() {
       h.db.write((d) => a.insert(d));
       await h.model.loadAccounts();
       expect(h.model.hasPassword(h.model.accounts.single), isFalse);
+      expect(h.model.savedPassword(h.model.accounts.single), '');
       await h.model.sync();
       expect(h.model.passwordPrompt?.name, 'Imported');
       expect(h.model.syncing, isFalse);

@@ -26,7 +26,7 @@ class IptvApp extends StatelessWidget {
           ChangeNotifierProvider<LibraryModel>.value(value: model),
           ChangeNotifierProvider<DownloadsModel>.value(value: downloads),
         ],
-        child: Selector<LibraryModel, ThemeMode>(
+        child: _ResumeRefresh(model: model, child: Selector<LibraryModel, ThemeMode>(
           selector: (_, m) => m.prefs.themeMode,
           builder: (_, mode, _) => MaterialApp(
             onGenerateTitle: (c) => AppLocalizations.of(c).appName,
@@ -42,6 +42,38 @@ class IptvApp extends StatelessWidget {
             builder: isTelevision ? (_, child) => TvShell(child: child!) : null,
             home: const RootScreen(),
           ),
-        ),
+        )),
       );
+}
+
+/// Tells the model when the app comes back to the foreground (the "only when the app opens" refresh).
+class _ResumeRefresh extends StatefulWidget {
+  const _ResumeRefresh({required this.model, required this.child});
+  final LibraryModel model;
+  final Widget child;
+
+  @override
+  State<_ResumeRefresh> createState() => _ResumeRefreshState();
+}
+
+class _ResumeRefreshState extends State<_ResumeRefresh> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) widget.model.appResumed();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

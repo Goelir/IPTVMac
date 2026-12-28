@@ -255,6 +255,14 @@ class LibraryModel extends ChangeNotifier {
     if (account != null) await sync();
   }
 
+  /// The app came back to the foreground (see [RefreshSchedule.isDueOnResume]). Not while something is playing.
+  void appResumed() {
+    if (!syncing && !playerOpen && accounts.isNotEmpty && RefreshSchedule.isDueOnResume(hours: refreshHours, lastSync: lastSync, now: _clock())) sync();
+  }
+
+  /// Set by the player screen while it is open.
+  bool playerOpen = false;
+
   void _refreshTick() {
     if (!syncing && accounts.isNotEmpty && RefreshSchedule.isDue(hours: refreshHours, lastSync: lastSync, now: _clock())) sync();
   }
@@ -465,6 +473,9 @@ class LibraryModel extends ChangeNotifier {
 
   // ---- sync ----
 
+  /// The stored password of a playlist (the edit form's "Test connection" uses it while the field is left empty).
+  String savedPassword(Account a) => _passwords[a.id] ?? '';
+
   bool hasPassword(Account a) => a.kind != AccountKind.xtream || a.id == null || _passwords.containsKey(a.id); // "" = deliberately none
 
   /// Syncs the shown playlist, or every playlist one after the other in All mode.
@@ -649,7 +660,7 @@ class LibraryModel extends ChangeNotifier {
   /// A channel that was opened goes to the top of the live Continue watching (the last ten).
   void _markWatched(Item item) {
     try {
-      db.write((d) => UserData.markWatched(d, accountId: item.accountId, type: ItemType.live, streamId: item.streamId));
+      db.writeWithin(_saveWait, (d) => UserData.markWatched(d, accountId: item.accountId, type: ItemType.live, streamId: item.streamId));
       if (tab == ItemType.live && selectedCategory == '__hist') scheduleSearch(immediate: true);
     } catch (_) {
       // the database is busy or full: the channel just does not show in the list
@@ -734,13 +745,15 @@ class LibraryModel extends ChangeNotifier {
           Episode.fromRow(r)
       ]);
 
+  static const _saveWait = Duration(milliseconds: 300); // the UI never waits longer than this for the database while a sync writes
+
   /// Periodic saves while playing and the final one when the player closes. Never for live. Does not redraw (every 20 s).
   void saveProgress(PlayRequest r, double position, double duration) {
     final item = r.item;
     if (r.isLive || item == null) return;
     final e = episodeOf(r);
     try {
-      db.write((d) => UserData.saveProgress(d,
+      db.writeWithin(_saveWait, (d) => UserData.saveProgress(d,
           accountId: item.accountId, type: item.type, streamId: e == null ? item.streamId : 'ep:${e.streamId}', position: position, duration: duration));
     } catch (_) {
       // the database is busy or full: the next periodic save tries again
